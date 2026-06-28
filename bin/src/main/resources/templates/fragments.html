@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="${title} + ' — Test Intelligence Dashboard'">Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap"/>
+    <link rel="stylesheet" th:href="@{/css/main.css}"/>
+</head>
+
+<nav th:fragment="nav(page)" class="sidebar">
+    <div class="brand">
+        <div class="brand-icon">⬡</div>
+        <div>
+            <div class="brand-title">TestIQ</div>
+            <div class="brand-sub">Intelligence Dashboard</div>
+        </div>
+    </div>
+    <ul class="nav-links">
+        <li>
+            <a th:href="@{/}" th:classappend="${page == 'dashboard'} ? 'active' : ''">
+                <span class="nav-icon">◈</span> Overview
+            </a>
+        </li>
+        <li>
+            <a th:href="@{/tests}" th:classappend="${page == 'tests'} ? 'active' : ''">
+                <span class="nav-icon">◎</span> All Tests
+            </a>
+        </li>
+        <li>
+            <a th:href="@{/failures}" th:classappend="${page == 'failures'} ? 'active' : ''">
+                <span class="nav-icon">◬</span> Failure Analysis
+            </a>
+        </li>
+    </ul>
+    <div class="sidebar-footer">
+        <div class="tech-tag">Spring Boot</div>
+        <div class="tech-tag">TestNG</div>
+        <div class="tech-tag">Selenium</div>
+    </div>
+</nav>
+</html>

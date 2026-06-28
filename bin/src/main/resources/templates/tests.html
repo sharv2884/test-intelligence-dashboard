@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('All Tests')}"></head>
+<body>
+<div class="layout">
+    <div th:replace="~{fragments :: nav('tests')}"></div>
+
+    <main class="main-content">
+        <div class="page-header">
+            <div class="breadcrumb">Test Intelligence Dashboard</div>
+            <h1>All Tests</h1>
+            <p>Complete test case history across all suites</p>
+        </div>
+
+        <div class="table-wrapper">
+            <div class="table-toolbar">
+                <div class="filter-btns">
+                    <a th:href="@{/tests}" class="filter-btn"
+                       th:classappend="${filterStatus == null} ? ' active-all' : ''">All</a>
+                    <a th:href="@{/tests(status='PASS')}" class="filter-btn"
+                       th:classappend="${filterStatus == 'PASS'} ? ' active-pass' : ''">Pass</a>
+                    <a th:href="@{/tests(status='FAIL')}" class="filter-btn"
+                       th:classappend="${filterStatus == 'FAIL'} ? ' active-fail' : ''">Fail</a>
+                    <a th:href="@{/tests(status='ERROR')}" class="filter-btn"
+                       th:classappend="${filterStatus == 'ERROR'} ? ' active-fail' : ''">Error</a>
+                    <a th:href="@{/tests(status='SKIP')}" class="filter-btn"
+                       th:classappend="${filterStatus == 'SKIP'} ? ' active-skip' : ''">Skip</a>
+                </div>
+                <div class="table-count" th:text="${tests.size()} + ' tests'">0 tests</div>
+            </div>
+
+            <div th:if="${tests.isEmpty()}" class="empty-state">
+                <div class="icon">◎</div>
+                <h3>No Tests Match This Filter</h3>
+                <p><a th:href="@{/tests}" style="color:var(--accent)">Clear filter</a> to see all tests.</p>
+            </div>
+
+            <table th:if="${!tests.isEmpty()}">
+                <thead>
+                    <tr>
+                        <th>Test Name</th>
+                        <th>Status</th>
+                        <th>Suite</th>
+                        <th>Duration</th>
+                        <th>Failure Message</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="tc : ${tests}">
+                        <td>
+                            <div class="td-name" th:text="${tc.name}">testName</div>
+                            <div class="td-class" th:text="${tc.className}">ClassName</div>
+                        </td>
+                        <td>
+                            <span th:switch="${tc.status}">
+                                <span th:case="'PASS'"  class="badge badge-pass">PASS</span>
+                                <span th:case="'FAIL'"  class="badge badge-fail">FAIL</span>
+                                <span th:case="'SKIP'"  class="badge badge-skip">SKIP</span>
+                                <span th:case="'ERROR'" class="badge badge-error">ERROR</span>
+                                <span th:case="*"       class="badge">[[${tc.status}]]</span>
+                            </span>
+                        </td>
+                        <td style="font-family:var(--mono); font-size:11px; color:var(--text3);"
+                            th:text="${tc.suiteName}">Suite</td>
+                        <td>
+                            <span class="duration" th:text="${#numbers.formatDecimal(tc.durationSeconds,1,2)} + 's'">0s</span>
+                        </td>
+                        <td>
+                            <div class="td-msg" th:if="${tc.failureMessage != null and !tc.failureMessage.isEmpty()}"
+                                 th:text="${tc.failureMessage}">message</div>
+                            <span th:if="${tc.failureMessage == null or tc.failureMessage.isEmpty()}"
+                                  style="color:var(--text3); font-size:11px;">—</span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+</body>
+</html>

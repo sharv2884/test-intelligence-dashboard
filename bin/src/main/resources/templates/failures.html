@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Failure Analysis')}"></head>
+<body>
+<div class="layout">
+    <div th:replace="~{fragments :: nav('failures')}"></div>
+
+    <main class="main-content">
+        <div class="page-header">
+            <div class="breadcrumb">Test Intelligence Dashboard</div>
+            <h1>Failure Analysis</h1>
+            <p>Most frequently failing tests, slowest tests, and full stack traces</p>
+        </div>
+
+        <!-- No failures state -->
+        <div th:if="${failedTests.isEmpty()}" class="table-wrapper">
+            <div class="empty-state">
+                <div class="icon">✓</div>
+                <h3>No Failures Found</h3>
+                <p>All tests are passing — or no report files have been loaded yet.</p>
+            </div>
+        </div>
+
+        <div th:if="${!failedTests.isEmpty()}">
+
+            <div class="two-col">
+                <!-- Most Failing Tests -->
+                <div>
+                    <div class="section-title">Most Failing Tests</div>
+                    <div class="freq-list" th:if="${!failureFrequency.isEmpty()}">
+                        <div th:each="entry, iter : ${failureFrequency}" class="freq-item">
+                            <div class="freq-rank" th:text="${iter.index + 1} + '.'">1.</div>
+                            <div class="freq-name" th:text="${entry.key}">TestName</div>
+                            <div class="freq-bar-wrap">
+                                <div class="freq-bar">
+                                    <div class="freq-bar-fill"
+                                         th:style="'width:' + (${entry.value} * 100 / ${failureFrequency.values().iterator().next()}) + '%'">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="freq-count" th:text="${entry.value}">0</div>
+                        </div>
+                    </div>
+                    <div class="freq-list" th:if="${failureFrequency.isEmpty()}">
+                        <div class="empty-state" style="padding:30px">
+                            <p>No repeated failures found.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Slowest Tests -->
+                <div>
+                    <div class="section-title">Slowest Tests</div>
+                    <div class="freq-list">
+                        <div th:each="tc : ${slowestTests}" class="slow-item">
+                            <div style="flex:1; min-width:0;">
+                                <div class="slow-name" th:text="${tc.name}">testName</div>
+                                <div class="slow-class" th:text="${tc.className}">ClassName</div>
+                            </div>
+                            <span th:switch="${tc.status}">
+                                <span th:case="'PASS'"  class="badge badge-pass">PASS</span>
+                                <span th:case="'FAIL'"  class="badge badge-fail">FAIL</span>
+                                <span th:case="'SKIP'"  class="badge badge-skip">SKIP</span>
+                                <span th:case="'ERROR'" class="badge badge-error">ERROR</span>
+                            </span>
+                            <div class="slow-time" th:text="${#numbers.formatDecimal(tc.durationSeconds,1,2)} + 's'">0s</div>
+                        </div>
+                        <div th:if="${slowestTests.isEmpty()}" class="empty-state" style="padding:30px">
+                            <p>No timing data available.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stack Traces -->
+            <div class="section-title">Failed Tests — Stack Traces</div>
+
+            <div th:each="tc, iter : ${failedTests}" class="detail-panel">
+                <div class="detail-header" th:onclick="'toggleDetail(' + ${iter.index} + ')'">
+                    <span th:switch="${tc.status}">
+                        <span th:case="'FAIL'"  class="badge badge-fail">FAIL</span>
+                        <span th:case="'ERROR'" class="badge badge-error">ERROR</span>
+                        <span th:case="*"       class="badge">[[${tc.status}]]</span>
+                    </span>
+                    <div style="flex:1; min-width:0;">
+                        <div class="detail-test-name" th:text="${tc.className} + '.' + ${tc.name}">Test.name</div>
+                        <div style="font-size:11px; color:var(--text3); margin-top:2px;"
+                             th:text="${tc.failureMessage}">failure message</div>
+                    </div>
+                    <span style="font-family:var(--mono); font-size:11px; color:var(--text3);"
+                          th:text="${#numbers.formatDecimal(tc.durationSeconds,1,2)} + 's'">0s</span>
+                    <span style="font-family:var(--mono); font-size:14px; color:var(--text3);"
+                          th:id="'arrow-' + ${iter.index}">▼</span>
+                </div>
+                <div class="detail-body" th:id="'detail-' + ${iter.index}">
+                    <pre th:if="${tc.stackTrace != null and !tc.stackTrace.isEmpty()}"
+                         th:text="${tc.stackTrace}">stack trace</pre>
+                    <p th:if="${tc.stackTrace == null or tc.stackTrace.isEmpty()}"
+                       style="color:var(--text3); font-size:12px;">No stack trace available.</p>
+                </div>
+            </div>
+
+        </div>
+    </main>
+</div>
+
+<script>
+function toggleDetail(idx) {
+    const body  = document.getElementById('detail-' + idx);
+    const arrow = document.getElementById('arrow-'  + idx);
+    if (body.classList.contains('open')) {
+        body.classList.remove('open');
+        arrow.textContent = '▼';
+    } else {
+        body.classList.add('open');
+        arrow.textContent = '▲';
+    }
+}
+</script>
+</body>
+</html>

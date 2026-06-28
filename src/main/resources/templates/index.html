@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Overview')}"></head>
+<body>
+<div class="layout">
+    <div th:replace="~{fragments :: nav('dashboard')}"></div>
+ 
+    <main class="main-content">
+        <div class="page-header">
+            <div class="breadcrumb">Test Intelligence Dashboard</div>
+            <h1>Overview</h1>
+            <p>Aggregated results from all TestNG report files</p>
+        </div>
+ 
+        <!-- Empty state if no data -->
+        <div th:if="${stats.totalTests == 0}" class="table-wrapper">
+            <div class="empty-state">
+                <div class="icon">◬</div>
+                <h3>No Reports Found</h3>
+                <p>
+                    Make sure your <code>reports.directory</code> in <code>application.properties</code> points to<br/>
+                    your automation project's <code>test-output/junitreports</code> folder.<br/><br/>
+                    Current path: <code th:text="${stats.suites != null ? 'configured' : 'not set'}">configured</code>
+                </p>
+            </div>
+        </div>
+ 
+        <div th:if="${stats.totalTests > 0}">
+ 
+            <!-- Stat Cards -->
+            <div class="stat-grid">
+                <div class="stat-card total">
+                    <div class="stat-label">Total Tests</div>
+                    <div class="stat-value" th:text="${stats.totalTests}">0</div>
+                    <div class="stat-sub" th:text="${#numbers.formatDecimal(stats.totalDurationSeconds, 1, 1)} + 's total runtime'">0s total runtime</div>
+                </div>
+                <div class="stat-card pass">
+                    <div class="stat-label">Passed</div>
+                    <div class="stat-value" th:text="${stats.totalPassed}">0</div>
+                    <div class="stat-sub" th:text="${stats.passPercent} + '% pass rate'">0% pass rate</div>
+                </div>
+                <div class="stat-card fail">
+                    <div class="stat-label">Failed</div>
+                    <div class="stat-value" th:text="${stats.totalFailed}">0</div>
+                    <div class="stat-sub">failures + errors</div>
+                </div>
+                <div class="stat-card skip">
+                    <div class="stat-label">Skipped</div>
+                    <div class="stat-value" th:text="${stats.totalSkipped}">0</div>
+                    <div class="stat-sub">retried / dependent</div>
+                </div>
+            </div>
+ 
+            <!-- Pass Rate Bar -->
+            <div class="pass-rate-section">
+                <div class="pass-rate-header">
+                    <h3>Overall Pass Rate</h3>
+                    <span class="pass-rate-pct" th:text="${stats.passPercent} + '%'">0%</span>
+                </div>
+                <div class="bar-track">
+                    <div class="bar-fill"
+                         th:classappend="${stats.passPercent < 50} ? 'low' : (${stats.passPercent < 80} ? 'mid' : '')"
+                         th:style="'width:' + ${stats.passPercent} + '%'">
+                    </div>
+                </div>
+                <div class="bar-legend">
+                    <div class="legend-item"><div class="legend-dot pass"></div> <span th:text="${stats.totalPassed} + ' passed'">passed</span></div>
+                    <div class="legend-item"><div class="legend-dot fail"></div> <span th:text="${stats.totalFailed} + ' failed'">failed</span></div>
+                    <div class="legend-item"><div class="legend-dot skip"></div> <span th:text="${stats.totalSkipped} + ' skipped'">skipped</span></div>
+                </div>
+            </div>
+ 
+            <!-- Suite Cards -->
+            <div class="section-title">Test Suites</div>
+            <div class="suite-grid">
+                <div th:each="suite : ${stats.suites}" class="suite-card">
+                    <div class="suite-name" th:text="${suite.name}">Suite Name</div>
+                    <div class="suite-timestamp" th:text="${suite.timestamp}">timestamp</div>
+                    <div class="suite-stats">
+                        <div class="suite-stat">
+                            <span class="suite-stat-val pass" th:text="${suite.passed}">0</span>
+                            <span class="suite-stat-label">Pass</span>
+                        </div>
+                        <div class="suite-stat">
+                            <span class="suite-stat-val fail" th:text="${suite.failed + suite.errors}">0</span>
+                            <span class="suite-stat-label">Fail</span>
+                        </div>
+                        <div class="suite-stat">
+                            <span class="suite-stat-val skip" th:text="${suite.skipped}">0</span>
+                            <span class="suite-stat-label">Skip</span>
+                        </div>
+                        <div class="suite-stat">
+                            <span class="suite-stat-val" style="color:var(--text2)" th:text="${#numbers.formatDecimal(suite.totalTimeSeconds,1,1)}+'s'">0s</span>
+                            <span class="suite-stat-label">Time</span>
+                        </div>
+                    </div>
+                    <div class="suite-mini-bar">
+                        <div class="mini-pass"
+                             th:style="${suite.total > 0 ? 'width:' + (suite.passed * 100 / suite.total) + '%' : 'width:0%'}"></div>
+                        <div class="mini-fail"
+                             th:style="${suite.total > 0 ? 'width:' + ((suite.failed + suite.errors) * 100 / suite.total) + '%' : 'width:0%'}"></div>
+                        <div class="mini-skip"
+                             th:style="${suite.total > 0 ? 'width:' + (suite.skipped * 100 / suite.total) + '%' : 'width:0%'}"></div>
+                    </div>
+                </div>
+            </div>
+ 
+            <!-- Quick nav to other pages -->
+            <div class="two-col">
+                <a th:href="@{/tests}" style="display:block">
+                    <div class="suite-card" style="cursor:pointer; border-color: var(--border2);">
+                        <div class="suite-name">◎ &nbsp;View All Tests →</div>
+                        <div class="suite-timestamp">Full test table with status filter</div>
+                    </div>
+                </a>
+                <a th:href="@{/failures}" style="display:block">
+                    <div class="suite-card" style="cursor:pointer; border-color: var(--border2);">
+                        <div class="suite-name" style="color:var(--fail)">◬ &nbsp;Failure Analysis →</div>
+                        <div class="suite-timestamp">Most failing tests, slowest tests, stack traces</div>
+                    </div>
+                </a>
+            </div>
+ 
+        </div>
+    </main>
+</div>
+</body>
+</html>
